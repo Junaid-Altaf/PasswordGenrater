@@ -1,0 +1,1358 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VaultGuard – Password Manager & Secure Vault</title>
+<style>
+:root {
+  --red: #CC0000;
+  --red-d: #A50000;
+  --red-l: #fff0f0;
+  --navy: #1a1b2e;
+  --dark: #1c1c1c;
+  --text: #2d2d2d;
+  --muted: #666;
+  --border: #e2e2e2;
+  --bg: #f5f5f5;
+  --white: #fff;
+  --green: #1e8a5e;
+  --orange: #e07b00;
+  --radius: 10px;
+  --shadow: 0 2px 16px rgba(0,0,0,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:var(--text);background:var(--white);font-size:16px}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;border:none;font-family:inherit}
+input,select,textarea{font-family:inherit}
+
+/* ===== LANDING NAV ===== */
+#nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;height:64px;padding:0 40px;gap:32px}
+.nav-logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;color:var(--red);white-space:nowrap}
+.nav-logo svg{width:32px;height:32px}
+.nav-links{display:flex;gap:28px;flex:1}
+.nav-links a{font-size:15px;color:var(--text);font-weight:500;transition:color .2s}
+.nav-links a:hover{color:var(--red)}
+.nav-cta{display:flex;gap:12px;align-items:center}
+.btn-outline{padding:9px 20px;border:2px solid var(--red);border-radius:6px;background:transparent;color:var(--red);font-size:14px;font-weight:600;transition:all .2s}
+.btn-outline:hover{background:var(--red);color:var(--white)}
+.btn-red{padding:10px 22px;background:var(--red);border-radius:6px;color:var(--white);font-size:14px;font-weight:600;transition:background .2s}
+.btn-red:hover{background:var(--red-d)}
+
+/* ===== HERO ===== */
+#hero{padding:120px 80px 80px;display:flex;align-items:center;gap:60px;max-width:1200px;margin:0 auto;min-height:90vh}
+.hero-text{flex:1}
+.hero-eyebrow{display:inline-block;background:var(--red-l);color:var(--red);font-size:12px;font-weight:700;letter-spacing:1px;padding:5px 14px;border-radius:20px;margin-bottom:20px;text-transform:uppercase}
+.hero-text h1{font-size:52px;font-weight:800;line-height:1.12;color:var(--dark);margin-bottom:20px}
+.hero-text h1 span{color:var(--red)}
+.hero-text p{font-size:18px;color:var(--muted);line-height:1.7;margin-bottom:36px;max-width:520px}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap}
+.hero-btn-primary{padding:15px 32px;background:var(--red);color:var(--white);border-radius:8px;font-size:16px;font-weight:700;transition:background .2s;cursor:pointer;border:none}
+.hero-btn-primary:hover{background:var(--red-d)}
+.hero-btn-secondary{padding:14px 30px;border:2px solid var(--border);border-radius:8px;font-size:16px;font-weight:600;color:var(--text);background:transparent;cursor:pointer;transition:all .2s}
+.hero-btn-secondary:hover{border-color:var(--red);color:var(--red)}
+.hero-visual{flex:1;display:flex;justify-content:center;align-items:center}
+.vault-card{background:var(--white);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.15);padding:24px;width:380px;max-width:100%}
+.vault-card-header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.vault-card-header .shield{width:40px;height:40px;background:var(--red);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--white);font-size:20px}
+.vault-card-header div h4{font-size:16px;font-weight:700}
+.vault-card-header div p{font-size:12px;color:var(--muted)}
+.vault-items{display:flex;flex-direction:column;gap:8px}
+.vault-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;background:var(--bg)}
+.vault-item .favicon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;background:var(--white);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.vault-item .info{flex:1}
+.vault-item .info strong{font-size:14px;display:block}
+.vault-item .info span{font-size:12px;color:var(--muted)}
+.vault-item .dots{color:var(--muted);font-size:16px;letter-spacing:3px}
+.vault-secure-badge{display:flex;align-items:center;gap:8px;margin-top:14px;padding:10px 14px;background:#edf9f4;border-radius:8px;border:1px solid #b2e8d2}
+.vault-secure-badge .check{color:var(--green);font-size:18px}
+.vault-secure-badge span{font-size:13px;color:var(--green);font-weight:600}
+
+/* ===== STATS BAR ===== */
+#stats-bar{background:var(--bg);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:28px 80px}
+.stats-inner{max-width:1200px;margin:0 auto;display:flex;justify-content:space-around;align-items:center;gap:20px;flex-wrap:wrap}
+.stat-item{text-align:center}
+.stat-item strong{display:block;font-size:28px;font-weight:800;color:var(--red)}
+.stat-item span{font-size:14px;color:var(--muted);font-weight:500}
+
+/* ===== SECTIONS ===== */
+.section{padding:80px 80px}
+.section-inner{max-width:1200px;margin:0 auto}
+.section-eyebrow{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--red);margin-bottom:12px}
+.section-title{font-size:38px;font-weight:800;color:var(--dark);line-height:1.2;margin-bottom:16px}
+.section-sub{font-size:18px;color:var(--muted);max-width:600px;line-height:1.6;margin-bottom:48px}
+.section-alt{background:var(--bg)}
+
+/* ===== FEATURE CARDS ===== */
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
+.feature-card{background:var(--white);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);border:1px solid var(--border);transition:transform .2s,box-shadow .2s}
+.feature-card:hover{transform:translateY(-4px);box-shadow:0 8px 32px rgba(0,0,0,.13)}
+.feature-icon{width:52px;height:52px;background:var(--red-l);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:18px}
+.feature-card h3{font-size:18px;font-weight:700;margin-bottom:10px;color:var(--dark)}
+.feature-card p{font-size:15px;color:var(--muted);line-height:1.6}
+
+/* ===== GENERATOR SECTION ===== */
+.gen-widget{background:var(--white);border-radius:16px;box-shadow:0 4px 40px rgba(0,0,0,.12);padding:32px;max-width:680px;margin:0 auto;border:1px solid var(--border)}
+.gen-output{display:flex;align-items:center;gap:12px;background:var(--bg);border:2px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:20px}
+.gen-pw{flex:1;font-size:20px;font-family:'Courier New',monospace;font-weight:700;color:var(--dark);word-break:break-all;letter-spacing:1.5px}
+.gen-badge{background:#edf9f4;color:var(--green);font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;white-space:nowrap;border:1px solid #b2e8d2}
+.gen-badge.medium{background:#fff8e1;color:#b57800;border-color:#ffe08a}
+.gen-badge.weak{background:#ffebee;color:#cc0000;border-color:#ffcdd2}
+.gen-copy-btn{background:var(--red);color:var(--white);border-radius:6px;padding:8px 16px;font-size:14px;font-weight:600;border:none;cursor:pointer;transition:background .2s;white-space:nowrap}
+.gen-copy-btn:hover{background:var(--red-d)}
+.gen-copy-btn.copied{background:var(--green)}
+.gen-refresh-btn{background:transparent;border:2px solid var(--border);border-radius:6px;padding:8px 10px;font-size:16px;cursor:pointer;color:var(--muted);transition:all .2s}
+.gen-refresh-btn:hover{border-color:var(--red);color:var(--red)}
+.gen-label{display:flex;justify-content:space-between;font-size:14px;font-weight:600;color:var(--text);margin-bottom:8px}
+.gen-slider{width:100%;height:6px;-webkit-appearance:none;appearance:none;background:var(--border);border-radius:3px;outline:none;margin-bottom:20px;cursor:pointer}
+.gen-slider::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--red);cursor:pointer;box-shadow:0 2px 6px rgba(204,0,0,.4)}
+.gen-checkboxes{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.gen-check{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 14px;cursor:pointer;transition:all .2s;user-select:none}
+.gen-check:hover{border-color:var(--red)}
+.gen-check.active{background:var(--red-l);border-color:var(--red);color:var(--red)}
+.gen-check input{display:none}
+.gen-mode-tabs{display:flex;gap:8px;margin-bottom:20px}
+.gen-mode-tab{flex:1;padding:9px 8px;border:1px solid var(--border);border-radius:8px;background:transparent;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s;text-align:center}
+.gen-mode-tab.active{background:var(--red-l);border-color:var(--red);color:var(--red)}
+.gen-strength-row{display:flex;gap:4px;margin-bottom:6px}
+.gen-seg{flex:1;height:5px;border-radius:3px;background:var(--border);transition:background .3s}
+.gen-meta{font-size:12px;color:var(--muted);text-align:center}
+
+/* ===== PRICING ===== */
+.pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px}
+.pricing-card{border-radius:var(--radius);padding:28px;border:2px solid var(--border);background:var(--white);transition:border-color .2s,box-shadow .2s;position:relative}
+.pricing-card:hover{border-color:var(--red);box-shadow:0 4px 24px rgba(204,0,0,.12)}
+.pricing-card.popular{border-color:var(--red);background:var(--white)}
+.pricing-popular-badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--red);color:var(--white);font-size:11px;font-weight:700;padding:4px 16px;border-radius:20px;letter-spacing:.5px;white-space:nowrap}
+.pricing-plan{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.pricing-price{font-size:36px;font-weight:800;color:var(--dark);margin-bottom:4px}
+.pricing-price sup{font-size:20px;vertical-align:top;margin-top:6px;display:inline-block}
+.pricing-price span{font-size:14px;font-weight:400;color:var(--muted)}
+.pricing-desc{font-size:14px;color:var(--muted);margin-bottom:20px;min-height:40px}
+.pricing-divider{border:none;border-top:1px solid var(--border);margin-bottom:20px}
+.pricing-features{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.pricing-features li{font-size:14px;color:var(--text);display:flex;gap:10px;align-items:flex-start}
+.pricing-features li::before{content:"✓";color:var(--green);font-weight:700;flex-shrink:0;margin-top:1px}
+.pricing-btn{width:100%;padding:12px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;border:none}
+.pricing-btn.primary{background:var(--red);color:var(--white)}
+.pricing-btn.primary:hover{background:var(--red-d)}
+.pricing-btn.secondary{background:transparent;border:2px solid var(--red);color:var(--red)}
+.pricing-btn.secondary:hover{background:var(--red);color:var(--white)}
+
+/* ===== TESTIMONIALS ===== */
+.testimonial-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin-bottom:48px}
+.testimonial-card{background:var(--white);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);border:1px solid var(--border)}
+.testimonial-stars{color:#f4b942;font-size:16px;margin-bottom:14px;letter-spacing:2px}
+.testimonial-text{font-size:15px;color:var(--text);line-height:1.7;margin-bottom:20px;font-style:italic}
+.testimonial-author{display:flex;align-items:center;gap:12px}
+.testimonial-avatar{width:44px;height:44px;border-radius:50%;background:var(--red-l);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--red);font-weight:700;flex-shrink:0}
+.testimonial-author h5{font-size:15px;font-weight:700}
+.testimonial-author span{font-size:13px;color:var(--muted)}
+.trust-logos{display:flex;justify-content:center;gap:48px;flex-wrap:wrap;align-items:center;padding-top:32px;border-top:1px solid var(--border)}
+.trust-logo{display:flex;flex-direction:column;align-items:center;gap:8px}
+.trust-logo strong{font-size:24px;font-weight:800;color:var(--dark)}
+.trust-logo span{font-size:12px;color:var(--muted);text-align:center;max-width:140px}
+
+/* ===== FAQ ===== */
+.faq-list{max-width:800px;margin:0 auto}
+.faq-item{border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px;overflow:hidden;background:var(--white)}
+.faq-q{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;cursor:pointer;font-size:16px;font-weight:600;color:var(--dark);user-select:none}
+.faq-q:hover{color:var(--red)}
+.faq-q .faq-icon{color:var(--red);font-size:20px;font-weight:400;transition:transform .2s;flex-shrink:0}
+.faq-item.open .faq-icon{transform:rotate(45deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .3s ease,padding .3s ease}
+.faq-a-inner{padding:0 24px 20px;font-size:15px;color:var(--muted);line-height:1.7}
+.faq-item.open .faq-a{max-height:300px}
+
+/* ===== CTA BANNER ===== */
+#cta-banner{background:var(--navy);padding:72px 80px;text-align:center}
+#cta-banner h2{font-size:38px;font-weight:800;color:var(--white);margin-bottom:14px}
+#cta-banner p{font-size:18px;color:rgba(255,255,255,.7);margin-bottom:36px;max-width:500px;margin-left:auto;margin-right:auto}
+#cta-banner .banner-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+#cta-banner .banner-btn{padding:14px 32px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer;border:none;transition:all .2s}
+#cta-banner .banner-btn.red{background:var(--red);color:var(--white)}
+#cta-banner .banner-btn.red:hover{background:var(--red-d)}
+#cta-banner .banner-btn.white{background:var(--white);color:var(--navy)}
+#cta-banner .banner-btn.white:hover{background:var(--bg)}
+
+/* ===== FOOTER ===== */
+#footer{background:var(--navy);border-top:1px solid rgba(255,255,255,.08);padding:56px 80px 32px}
+.footer-top{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:240px repeat(4,1fr);gap:40px;margin-bottom:48px}
+.footer-brand .footer-logo{display:flex;align-items:center;gap:10px;margin-bottom:14px;color:var(--white);font-size:18px;font-weight:700}
+.footer-brand p{font-size:14px;color:rgba(255,255,255,.5);line-height:1.6}
+.footer-col h4{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:16px}
+.footer-col a{display:block;font-size:14px;color:rgba(255,255,255,.7);margin-bottom:10px;transition:color .2s}
+.footer-col a:hover{color:var(--white)}
+.footer-bottom{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-top:24px;border-top:1px solid rgba(255,255,255,.08)}
+.footer-bottom span{font-size:13px;color:rgba(255,255,255,.4)}
+.footer-social{display:flex;gap:14px}
+.footer-social a{color:rgba(255,255,255,.5);font-size:18px;transition:color .2s}
+.footer-social a:hover{color:var(--white)}
+
+/* ===== APP VIEW ===== */
+#appView{display:none;height:100vh;flex-direction:column}
+.app-nav{height:60px;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:20px;flex-shrink:0}
+.app-nav .app-logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;color:var(--red)}
+.app-nav .app-logo svg{width:26px;height:26px}
+.app-nav-spacer{flex:1}
+.app-nav-links{display:flex;gap:4px}
+.app-nav-links button{background:transparent;border:none;padding:7px 14px;border-radius:6px;font-size:14px;font-weight:500;color:var(--muted);cursor:pointer;transition:all .2s}
+.app-nav-links button.active,.app-nav-links button:hover{background:var(--red-l);color:var(--red)}
+.app-user-avatar{width:34px;height:34px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;color:var(--white);font-weight:700;font-size:14px}
+.app-lock-btn{background:transparent;border:1px solid var(--border);border-radius:6px;padding:6px 14px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s}
+.app-lock-btn:hover{border-color:var(--red);color:var(--red)}
+.app-body{flex:1;display:flex;overflow:hidden;min-height:0}
+.app-sidebar{width:220px;flex-shrink:0;border-right:1px solid var(--border);background:var(--bg);display:flex;flex-direction:column;overflow-y:auto}
+.sidebar-section{padding:16px 14px 8px}
+.sidebar-section h4{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:0 6px;margin-bottom:8px}
+.sidebar-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;font-size:14px;font-weight:500;color:var(--muted);cursor:pointer;transition:all .2s;user-select:none}
+.sidebar-item:hover{background:var(--white);color:var(--dark)}
+.sidebar-item.active{background:var(--white);color:var(--red);font-weight:600;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+.sidebar-item .si-icon{width:28px;height:28px;border-radius:7px;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.sidebar-item.active .si-icon{background:var(--red-l)}
+.sidebar-count{margin-left:auto;font-size:11px;background:var(--border);color:var(--muted);border-radius:10px;padding:2px 7px;font-weight:600}
+.sidebar-item.active .sidebar-count{background:var(--red-l);color:var(--red)}
+.add-item-btn{margin:12px 14px 0;padding:10px;background:var(--red);color:var(--white);border-radius:8px;border:none;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .2s}
+.add-item-btn:hover{background:var(--red-d)}
+.vault-panel{display:flex;flex-direction:column;width:300px;flex-shrink:0;border-right:1px solid var(--border);background:var(--white)}
+.vault-search-row{padding:12px 14px;border-bottom:1px solid var(--border)}
+.vault-search{width:100%;border:1px solid var(--border);border-radius:8px;padding:9px 14px;font-size:14px;outline:none;background:var(--bg);color:var(--text);transition:border-color .2s}
+.vault-search:focus{border-color:var(--red);background:var(--white)}
+.vault-sort{padding:0 14px 10px;border-bottom:1px solid var(--border);display:flex;gap:4px;flex-wrap:wrap}
+.sort-btn{background:transparent;border:none;font-size:12px;font-weight:600;color:var(--muted);padding:4px 10px;border-radius:20px;cursor:pointer;transition:all .2s}
+.sort-btn.active{background:var(--red-l);color:var(--red)}
+.vault-list{flex:1;overflow-y:auto;padding:8px}
+.vault-entry{display:flex;align-items:center;gap:12px;padding:12px;border-radius:8px;cursor:pointer;transition:all .2s;border:1px solid transparent}
+.vault-entry:hover{background:var(--bg);border-color:var(--border)}
+.vault-entry.selected{background:var(--red-l);border-color:var(--red)}
+.entry-fav{width:38px;height:38px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;font-size:18px}
+.entry-fav img{width:100%;height:100%;object-fit:contain}
+.entry-info{flex:1;min-width:0}
+.entry-info strong{font-size:14px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entry-info span{font-size:12px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entry-dots{color:var(--muted);font-size:18px;letter-spacing:3px}
+.detail-panel{flex:1;overflow-y:auto;background:var(--bg)}
+.detail-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--muted);gap:14px;text-align:center;padding:40px}
+.detail-empty .empty-icon{font-size:56px}
+.detail-empty h3{font-size:18px;font-weight:700;color:var(--dark)}
+.detail-card{background:var(--white);border-radius:var(--radius);margin:24px;padding:28px;box-shadow:var(--shadow);border:1px solid var(--border)}
+.detail-header{display:flex;align-items:center;gap:16px;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.detail-header .d-fav{width:52px;height:52px;border-radius:12px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;overflow:hidden;border:1px solid var(--border)}
+.detail-header .d-fav img{width:100%;height:100%;object-fit:contain}
+.detail-header h2{font-size:22px;font-weight:700;margin-bottom:4px}
+.detail-header span{font-size:14px;color:var(--muted)}
+.detail-header-actions{margin-left:auto;display:flex;gap:8px}
+.det-btn{padding:8px 16px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;border:1px solid var(--border);background:var(--white);color:var(--muted)}
+.det-btn:hover{border-color:var(--red);color:var(--red)}
+.det-btn.primary{background:var(--red);border-color:var(--red);color:var(--white)}
+.det-btn.primary:hover{background:var(--red-d)}
+.detail-fields{display:flex;flex-direction:column;gap:14px}
+.detail-field{background:var(--bg);border-radius:8px;padding:14px 16px;border:1px solid var(--border)}
+.detail-field label{font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+.field-row{display:flex;align-items:center;gap:10px}
+.field-value{flex:1;font-size:15px;font-weight:600;color:var(--dark);word-break:break-all}
+.field-value.pw{font-size:22px;letter-spacing:4px;font-family:'Courier New',monospace}
+.field-copy{background:transparent;border:1px solid var(--border);border-radius:5px;padding:5px 10px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s;white-space:nowrap}
+.field-copy:hover{border-color:var(--red);color:var(--red)}
+.field-copy.copied{background:var(--green);border-color:var(--green);color:var(--white)}
+.field-toggle{background:transparent;border:1px solid var(--border);border-radius:5px;padding:5px 10px;font-size:12px;cursor:pointer;color:var(--muted);transition:all .2s}
+.field-toggle:hover{border-color:var(--red);color:var(--red)}
+.pw-strength-card{margin-top:12px;padding:16px;background:var(--bg);border-radius:8px;border:1px solid var(--border)}
+.pw-strength-card h4{font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.pw-segs{display:flex;gap:4px;margin-bottom:8px}
+.pw-seg{flex:1;height:6px;border-radius:3px;background:var(--border)}
+.pw-meta{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.pw-label{font-weight:700}
+.pw-crack{color:var(--muted)}
+
+/* ===== APP GENERATOR & SETTINGS PANELS ===== */
+.app-panel{flex:1;overflow-y:auto;background:var(--bg);padding:24px}
+.panel-card{background:var(--white);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);border:1px solid var(--border);max-width:680px;margin:0 auto}
+.panel-card h2{font-size:22px;font-weight:700;margin-bottom:6px}
+.panel-card p{font-size:15px;color:var(--muted);margin-bottom:28px}
+.settings-section{margin-bottom:28px;padding-bottom:28px;border-bottom:1px solid var(--border)}
+.settings-section:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.settings-section h3{font-size:15px;font-weight:700;margin-bottom:16px}
+.settings-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.settings-row label{font-size:14px;color:var(--text)}
+.settings-row select,.settings-row input[type=text]{border:1px solid var(--border);border-radius:6px;padding:7px 12px;font-size:14px;color:var(--text);outline:none;background:var(--white)}
+.settings-row select:focus,.settings-row input[type=text]:focus{border-color:var(--red)}
+.toggle-wrap{display:flex;align-items:center;gap:8px}
+.toggle{width:40px;height:22px;background:var(--border);border-radius:11px;position:relative;cursor:pointer;transition:background .2s;border:none;flex-shrink:0}
+.toggle.on{background:var(--green)}
+.toggle::after{content:'';width:16px;height:16px;background:var(--white);border-radius:50%;position:absolute;top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.toggle.on::after{transform:translateX(18px)}
+
+/* ===== MODAL ===== */
+#modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:2000;align-items:center;justify-content:center;padding:20px}
+#modal-overlay.show{display:flex}
+.modal{background:var(--white);border-radius:16px;padding:28px;width:100%;max-width:520px;box-shadow:0 20px 60px rgba(0,0,0,.25);max-height:90vh;overflow-y:auto}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.modal-header h2{font-size:20px;font-weight:700}
+.modal-close{background:transparent;border:none;font-size:22px;color:var(--muted);cursor:pointer;line-height:1;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:6px}
+.modal-close:hover{background:var(--bg);color:var(--dark)}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px}
+.form-group input,.form-group select,.form-group textarea{width:100%;border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:14px;color:var(--text);outline:none;background:var(--white);transition:border-color .2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--red)}
+.form-group textarea{min-height:80px;resize:vertical}
+.pw-input-row{display:flex;gap:8px}
+.pw-input-row input{flex:1}
+.pw-gen-btn{background:var(--red);color:var(--white);border-radius:8px;padding:10px 14px;font-size:13px;font-weight:600;border:none;cursor:pointer;white-space:nowrap}
+.pw-gen-btn:hover{background:var(--red-d)}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:24px;padding-top:20px;border-top:1px solid var(--border)}
+.modal-save{background:var(--red);color:var(--white);border-radius:8px;padding:10px 24px;font-size:15px;font-weight:700;border:none;cursor:pointer}
+.modal-save:hover{background:var(--red-d)}
+.modal-cancel{background:transparent;border:1px solid var(--border);border-radius:8px;padding:10px 20px;font-size:15px;font-weight:600;color:var(--muted);cursor:pointer}
+.modal-cancel:hover{border-color:var(--red);color:var(--red)}
+
+/* ===== LOCK SCREEN ===== */
+#lockScreen{display:none;position:fixed;inset:0;background:var(--navy);z-index:3000;align-items:center;justify-content:center;flex-direction:column;gap:24px}
+#lockScreen.show{display:flex}
+.lock-icon{font-size:64px;margin-bottom:8px}
+.lock-title{font-size:26px;font-weight:700;color:var(--white)}
+.lock-sub{font-size:15px;color:rgba(255,255,255,.6)}
+.lock-input{border:none;border-radius:10px;padding:14px 20px;font-size:17px;width:320px;outline:none;text-align:center;margin-top:10px}
+.lock-btn{background:var(--red);color:var(--white);border-radius:10px;padding:13px 40px;font-size:17px;font-weight:700;border:none;cursor:pointer;transition:background .2s}
+.lock-btn:hover{background:var(--red-d)}
+.lock-err{color:#ff6b6b;font-size:14px;min-height:20px}
+.lock-go-back{background:transparent;border:none;color:rgba(255,255,255,.45);font-size:13px;cursor:pointer;margin-top:10px}
+.lock-go-back:hover{color:rgba(255,255,255,.8)}
+
+/* ===== TOAST ===== */
+#toast-container{position:fixed;top:80px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{padding:12px 20px;border-radius:10px;font-size:14px;font-weight:600;color:var(--white);box-shadow:0 4px 16px rgba(0,0,0,.2);animation:slideIn .25s ease;min-width:200px}
+.toast.success{background:#1e8a5e}
+.toast.error{background:var(--red)}
+.toast.info{background:#2563eb}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#ccc}
+
+/* ===== SIGN-IN MODAL ===== */
+#signinOverlay{display:none;position:fixed;inset:0;background:rgba(28,28,28,.65);z-index:2500;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+#signinOverlay.show{display:flex}
+.signin-card{background:var(--white);border-radius:20px;padding:40px 36px;width:100%;max-width:420px;box-shadow:0 24px 64px rgba(0,0,0,.3);animation:siSlideUp .25s ease}
+@keyframes siSlideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.signin-logo{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px;font-size:22px;font-weight:800;color:var(--red)}
+.signin-subtitle{text-align:center;font-size:15px;color:var(--muted);margin-bottom:28px}
+.signin-tabs{display:flex;background:var(--bg);border-radius:10px;padding:4px;margin-bottom:24px;gap:4px}
+.signin-tab{flex:1;padding:10px;border:none;background:transparent;border-radius:8px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s}
+.signin-tab.active{background:var(--white);color:var(--dark);box-shadow:0 1px 6px rgba(0,0,0,.1)}
+.signin-field{position:relative;margin-bottom:14px}
+.signin-field label{display:block;font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.signin-input{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:12px 14px;font-size:15px;outline:none;color:var(--text);background:var(--white);transition:border-color .2s}
+.signin-input:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(204,0,0,.08)}
+.signin-pw-wrap{position:relative}
+.signin-pw-wrap .signin-input{padding-right:44px}
+.signin-eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;color:var(--muted);padding:4px}
+.signin-eye:hover{color:var(--red)}
+.signin-err{color:var(--red);font-size:13px;text-align:center;min-height:18px;margin-bottom:10px}
+.signin-submit{width:100%;padding:14px;background:var(--red);color:var(--white);border-radius:8px;font-size:16px;font-weight:700;border:none;cursor:pointer;transition:background .2s;margin-bottom:14px}
+.signin-submit:hover{background:var(--red-d)}
+.signin-back{background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;width:100%;text-align:center;padding:4px}
+.signin-back:hover{color:var(--red)}
+.signin-divider{text-align:center;font-size:12px;color:var(--muted);margin:14px 0;display:flex;align-items:center;gap:10px}
+.signin-divider::before,.signin-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.signin-note{font-size:12px;color:var(--muted);text-align:center;margin-top:14px;line-height:1.5}
+@media(max-width:900px){
+  #hero{flex-direction:column;padding:100px 24px 60px;text-align:center;min-height:auto}
+  .hero-text h1{font-size:36px}
+  .hero-btns{justify-content:center}
+  .hero-visual{display:none}
+  .section{padding:60px 24px}
+  #stats-bar{padding:24px}
+  #cta-banner{padding:60px 24px}
+  #footer{padding:48px 24px 24px}
+  .footer-top{grid-template-columns:1fr 1fr;gap:28px}
+  #nav{padding:0 16px;gap:12px}
+  .nav-links{display:none}
+  .btn-outline{padding:8px 14px;font-size:13px}
+  .btn-red{padding:8px 14px;font-size:13px}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== LANDING PAGE ===================== -->
+<div id="landingPage">
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-logo">
+    <svg viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#CC0000"/><path d="M16 7l8 4v6c0 5-3.5 8.5-8 10C11.5 25.5 8 22 8 17v-6l8-4z" fill="white" fill-opacity=".9"/><path d="M13 16l2.5 2.5L19 13" stroke="#CC0000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    VaultGuard
+  </div>
+  <nav class="nav-links">
+    <a href="#features">Products</a>
+    <a href="#features-all">Features</a>
+    <a href="#gen-section">Generator</a>
+    <a href="#faq">Resources</a>
+  </nav>
+  <div class="nav-cta" style="margin-left:auto">
+    <button class="btn-outline" onclick="showSignIn(false)">Sign In</button>
+    <button class="btn-red" onclick="showSignIn(true)">Get VaultGuard Free</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-text">
+    <div class="hero-eyebrow">New Feature — Dark Web Monitoring</div>
+    <h1>Get the power to <span>secure passwords</span></h1>
+    <p>Password management and more. VaultGuard helps you prevent breaches, stay in control, and work faster across devices — right from your browser.</p>
+    <div class="hero-btns">
+      <button class="hero-btn-primary" onclick="document.getElementById('features-all').scrollIntoView({behavior:'smooth'})">Explore features</button>
+      <button class="hero-btn-secondary" onclick="showSignIn(true)">Get VaultGuard free →</button>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="vault-card">
+      <div class="vault-card-header">
+        <div class="shield">🔐</div>
+        <div><h4>Your Secure Vault</h4><p>3 items secured</p></div>
+      </div>
+      <div class="vault-items">
+        <div class="vault-item"><div class="favicon">🐙</div><div class="info"><strong>GitHub</strong><span>j.smith@gmail.com</span></div><div class="dots">●●●●●●●●</div></div>
+        <div class="vault-item"><div class="favicon">🔵</div><div class="info"><strong>Google</strong><span>j.smith@gmail.com</span></div><div class="dots">●●●●●●●●</div></div>
+        <div class="vault-item"><div class="favicon">🎬</div><div class="info"><strong>Netflix</strong><span>j.smith@gmail.com</span></div><div class="dots">●●●●●●●●</div></div>
+      </div>
+      <div class="vault-secure-badge"><span class="check">✓</span><span>256-bit AES Encrypted · All passwords secured</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS BAR -->
+<div id="stats-bar">
+  <div class="stats-inner">
+    <div class="stat-item"><strong>Millions</strong><span>Users worldwide</span></div>
+    <div class="stat-item"><strong>100K+</strong><span>Businesses trust us</span></div>
+    <div class="stat-item"><strong>4.7★</strong><span>Average rating</span></div>
+    <div class="stat-item"><strong>256-bit</strong><span>AES Encryption</span></div>
+    <div class="stat-item"><strong>Zero</strong><span>Knowledge security</span></div>
+  </div>
+</div>
+
+<!-- WHY VAULTGUARD -->
+<section class="section" id="features">
+  <div class="section-inner">
+    <div class="section-eyebrow">Why VaultGuard</div>
+    <h2 class="section-title">We make security simple.</h2>
+    <p class="section-sub">VaultGuard gives you the tools you need to protect every password and login across your digital life.</p>
+    <div class="feature-grid">
+      <div class="feature-card"><div class="feature-icon">🌐</div><h3>Easy access, anywhere</h3><p>Access your vault from any device — browser, mobile, or desktop. Your passwords sync instantly across all platforms.</p></div>
+      <div class="feature-card"><div class="feature-icon">💰</div><h3>Affordable plans</h3><p>Start free and upgrade only when you need to. Flexible plans for individuals, families, and businesses of all sizes.</p></div>
+      <div class="feature-card"><div class="feature-icon">🔐</div><h3>Secure password vault</h3><p>Your data is encrypted with 256-bit AES before it ever leaves your device. Only you hold the key to your vault.</p></div>
+      <div class="feature-card"><div class="feature-icon">⚡</div><h3>All-in-one solution</h3><p>Store passwords, secure notes, credit cards, and digital records — all in one place, always at your fingertips.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PASSWORD GENERATOR SECTION -->
+<section class="section section-alt" id="gen-section">
+  <div class="section-inner">
+    <div style="text-align:center;margin-bottom:40px">
+      <div class="section-eyebrow" style="display:inline-block">Free Tool</div>
+      <h2 class="section-title" style="margin-bottom:12px">Instantly generate a secure, random password</h2>
+      <p class="section-sub" style="margin:0 auto">Use our online password generator to instantly create a secure, random password. Adjust settings to match any site's requirements.</p>
+    </div>
+    <div class="gen-widget">
+      <div class="gen-output">
+        <div class="gen-pw" id="lp-pw">x73xE3Dk.'EH</div>
+        <div class="gen-badge" id="lp-badge">Strong</div>
+        <button class="gen-refresh-btn" onclick="lpGenerate()" title="Generate new">↻</button>
+        <button class="gen-copy-btn" id="lp-copy" onclick="lpCopy()">Copy</button>
+      </div>
+      <div class="gen-label"><span>Password Length</span><span id="lp-len-val">16</span></div>
+      <input type="range" class="gen-slider" id="lp-len" min="8" max="64" value="16" oninput="document.getElementById('lp-len-val').textContent=this.value;lpGenerate()">
+      <div style="font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px;letter-spacing:.5px;text-transform:uppercase">Mode</div>
+      <div class="gen-mode-tabs">
+        <button class="gen-mode-tab active" data-mode="random" onclick="lpSetMode('random',this)">Random</button>
+        <button class="gen-mode-tab" data-mode="easy-say" onclick="lpSetMode('easy-say',this)">Easy to Say</button>
+        <button class="gen-mode-tab" data-mode="easy-read" onclick="lpSetMode('easy-read',this)">Easy to Read</button>
+      </div>
+      <div style="font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px;letter-spacing:.5px;text-transform:uppercase">Characters Used</div>
+      <div class="gen-checkboxes">
+        <label class="gen-check active" id="lp-ck-upper" onclick="lpToggleCheck('upper',this)"><input type="checkbox" checked>Uppercase</label>
+        <label class="gen-check active" id="lp-ck-lower" onclick="lpToggleCheck('lower',this)"><input type="checkbox" checked>Lowercase</label>
+        <label class="gen-check active" id="lp-ck-nums" onclick="lpToggleCheck('nums',this)"><input type="checkbox" checked>Numbers</label>
+        <label class="gen-check active" id="lp-ck-syms" onclick="lpToggleCheck('syms',this)"><input type="checkbox" checked>Symbols</label>
+        <label class="gen-check" id="lp-ck-noamb" onclick="lpToggleCheck('noamb',this)"><input type="checkbox">No Ambiguous</label>
+      </div>
+      <div class="gen-strength-row" id="lp-segs">
+        <div class="gen-seg"></div><div class="gen-seg"></div><div class="gen-seg"></div><div class="gen-seg"></div><div class="gen-seg"></div>
+      </div>
+      <div class="gen-meta" id="lp-meta"></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECURITY FEATURES -->
+<section class="section">
+  <div class="section-inner">
+    <div class="section-eyebrow">Advanced Security</div>
+    <h2 class="section-title">Take your security to the next level</h2>
+    <p class="section-sub">VaultGuard goes beyond password storage to keep your entire digital life secure.</p>
+    <div class="feature-grid">
+      <div class="feature-card"><div class="feature-icon">👁</div><h3>Zero-knowledge security</h3><p>Your data is kept secret, even from us. Local-only encryption means only you can decrypt and access your vault.</p></div>
+      <div class="feature-card"><div class="feature-icon">🕵️</div><h3>Dark web monitoring</h3><p>Get immediately notified if your credentials appear in a known data breach. Stay one step ahead of hackers.</p></div>
+      <div class="feature-card"><div class="feature-icon">📊</div><h3>Security dashboard</h3><p>Find and update weak, reused, and old passwords with your personalized security score and action items.</p></div>
+      <div class="feature-card"><div class="feature-icon">🔑</div><h3>Multifactor authentication</h3><p>Add an extra layer of protection with one-time passcodes, authenticator apps, or biometric authentication.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ALL FEATURES FREE -->
+<section class="section section-alt" id="features-all">
+  <div class="section-inner">
+    <div style="text-align:center;margin-bottom:48px">
+      <div class="section-eyebrow" style="display:inline-block">100% Free, Forever</div>
+      <h2 class="section-title" style="margin-bottom:12px">Everything included, at no cost</h2>
+      <p class="section-sub" style="margin:0 auto">VaultGuard is completely free. No subscriptions, no credit card, no hidden fees — every feature is available to everyone.</p>
+    </div>
+    <div class="feature-grid">
+      <div class="feature-card"><div class="feature-icon">🔓</div><h3>Unlimited passwords</h3><p>Store as many passwords, secure notes, cards, and identities as you need — completely free, with no limits.</p></div>
+      <div class="feature-card"><div class="feature-icon">🔄</div><h3>Sync across devices</h3><p>Access your vault from any device, anywhere. Your passwords are always up to date across all your browsers and platforms.</p></div>
+      <div class="feature-card"><div class="feature-icon">⚡</div><h3>Password generator</h3><p>Generate strong, random passwords instantly with custom length, character types, and readability options.</p></div>
+      <div class="feature-card"><div class="feature-icon">📝</div><h3>Secure notes &amp; cards</h3><p>Safely store credit cards, bank details, secure notes, SSH keys, and digital records — all in one vault.</p></div>
+      <div class="feature-card"><div class="feature-icon">📊</div><h3>Security dashboard</h3><p>Identify weak, reused, or old passwords with your personal security score and take action to fix them.</p></div>
+      <div class="feature-card"><div class="feature-icon">🕵️</div><h3>Dark web monitoring</h3><p>Get notified immediately if your credentials appear in a known data breach — stay ahead of hackers.</p></div>
+      <div class="feature-card"><div class="feature-icon">🔑</div><h3>Multifactor auth</h3><p>Enable extra protection with one-time passcodes, authenticator apps, or biometrics — free for all users.</p></div>
+      <div class="feature-card"><div class="feature-icon">📤</div><h3>Vault export &amp; backup</h3><p>Export your vault data as JSON anytime. Your data is always yours — portable and under your full control.</p></div>
+    </div>
+    <div style="text-align:center;margin-top:48px">
+      <button class="hero-btn-primary" onclick="showSignIn(true)" style="font-size:17px;padding:16px 40px">Get started — it's free</button>
+      <p style="margin-top:14px;font-size:14px;color:var(--muted)">No account required &nbsp;·&nbsp; No credit card &nbsp;·&nbsp; No limits</p>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section">
+  <div class="section-inner">
+    <div style="text-align:center;margin-bottom:48px">
+      <div class="section-eyebrow" style="display:inline-block">Testimonials</div>
+      <h2 class="section-title" style="margin-bottom:12px">People love VaultGuard</h2>
+    </div>
+    <div class="testimonial-grid">
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"I like that VaultGuard is easy to use and intuitive. It integrates well with all websites and allows me to keep secure encryption for all my personal and work accounts. Only memorizing one master password is a relief."</p>
+        <div class="testimonial-author"><div class="testimonial-avatar">K</div><div><h5>Kenny Kolijn</h5><span>Independent Business Coach</span></div></div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"I use VaultGuard both corporately and personally. It allows me to securely store and share passwords in separate environments and happily generates random secure passwords, which prevents me from re-using the same one."</p>
+        <div class="testimonial-author"><div class="testimonial-avatar">E</div><div><h5>Erik Eckert</h5><span>System Administrator, MPE Engineering</span></div></div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"VaultGuard takes the stress away. It is extremely easy to use and has some great security features. The absolute frustration of trying to keep track of passwords manually was so stressful. This app changed everything."</p>
+        <div class="testimonial-author"><div class="testimonial-avatar">B</div><div><h5>Bart Nanni</h5><span>Security Services Sales Executive</span></div></div>
+      </div>
+    </div>
+    <div class="trust-logos">
+      <div class="trust-logo"><strong>Millions</strong><span>Customers secure their passwords with VaultGuard</span></div>
+      <div class="trust-logo"><strong>4.7 ★</strong><span>Chrome & App Store rating based on 79,300+ reviews</span></div>
+      <div class="trust-logo"><strong>G2 Leader</strong><span>Leader in Password Management based on 1,599+ reviews</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section section-alt" id="faq">
+  <div class="section-inner">
+    <div style="text-align:center;margin-bottom:48px">
+      <div class="section-eyebrow" style="display:inline-block">FAQ</div>
+      <h2 class="section-title" style="margin-bottom:8px">Frequently asked questions</h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">How does the password generator work?<span class="faq-icon">+</span></div><div class="faq-a"><div class="faq-a-inner">VaultGuard's password generator creates random passwords based on parameters you set — length, character types, and readability preferences. Each generated password is evaluated for strength, measuring entropy and estimated crack time.</div></div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">How do I create a strong password?<span class="faq-icon">+</span></div><div class="faq-a"><div class="faq-a-inner">A strong password should be at least 16 characters long, mixing uppercase, lowercase, numbers, and symbols. Avoid common words, names, or birthdays. Use VaultGuard's generator to create unique strong passwords automatically.</div></div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Can a strong password be hacked?<span class="faq-icon">+</span></div><div class="faq-a"><div class="faq-a-inner">A 12-character password with mixed character types would take an estimated 34,000 years to crack with current hardware. A 16+ character password with all character types is practically uncrackable within any human lifetime.</div></div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Is VaultGuard safe? How is my data protected?<span class="faq-icon">+</span></div><div class="faq-a"><div class="faq-a-inner">VaultGuard uses zero-knowledge encryption — your data is encrypted with 256-bit AES before leaving your device. Not even VaultGuard can see your passwords. Your master password never leaves your device in any readable form.</div></div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">What happens if I forget my master password?<span class="faq-icon">+</span></div><div class="faq-a"><div class="faq-a-inner">Because of our zero-knowledge architecture, we cannot recover your master password. We recommend setting up emergency access or account recovery options. Always store your master password somewhere physically safe.</div></div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Does VaultGuard work on all devices?<span class="faq-icon">+</span></div><div class="faq-a"><div class="faq-a-inner">Yes. VaultGuard syncs across all your devices — Windows, Mac, iOS, Android, and all major browsers. Your vault is always available, always up to date.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<div id="cta-banner">
+  <h2>Start using VaultGuard today</h2>
+  <p>100% free, forever. No credit card. No subscriptions. No limits.</p>
+  <div class="banner-btns">
+    <button class="banner-btn red" onclick="showSignIn(false)">Open my vault — it's free</button>
+    <button class="banner-btn white" onclick="showSignIn(true)">Try password generator</button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer id="footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="footer-logo">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none"><rect width="24" height="24" rx="6" fill="#CC0000"/><path d="M12 4l6 3v4.5c0 3.75-2.6 6.375-6 7.5C8.6 17.875 6 15.25 6 11.5V7l6-3z" fill="white" fill-opacity=".9"/><path d="M9.5 12l2 2L15 9.5" stroke="#CC0000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        VaultGuard
+      </div>
+      <p>Secure your digital life with zero-knowledge password management.</p>
+    </div>
+    <div class="footer-col"><h4>Features</h4><a href="#features">Password Vault</a><a href="#gen-section">Generator</a><a href="#features-all">Security Dashboard</a><a href="#features-all">Dark Web Monitor</a><a href="#features-all">Secure Notes</a></div>
+    <div class="footer-col"><h4>Solutions</h4><a href="#">Healthcare</a><a href="#">Education</a><a href="#">Financial</a><a href="#">Government</a><a href="#">Enterprise</a></div>
+    <div class="footer-col"><h4>Resources</h4><a href="#">Blog</a><a href="#">Security Guide</a><a href="#">Password Check</a><a href="#">Generator</a><a href="#">Documentation</a></div>
+    <div class="footer-col"><h4>Company</h4><a href="#">About Us</a><a href="#">Careers</a><a href="#">Press</a><a href="#">Contact</a><a href="#">Partners</a></div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 VaultGuard. All rights reserved. · <a href="#" style="color:rgba(255,255,255,.4)">Privacy Policy</a> · <a href="#" style="color:rgba(255,255,255,.4)">Terms of Service</a></span>
+    <div class="footer-social">
+      <a href="#" title="Twitter">𝕏</a>
+      <a href="#" title="LinkedIn">in</a>
+      <a href="#" title="Facebook">f</a>
+      <a href="#" title="YouTube">▶</a>
+    </div>
+  </div>
+</footer>
+</div><!-- /landingPage -->
+
+<!-- ===================== APP VIEW ===================== -->
+<div id="appView">
+  <!-- APP NAV -->
+  <header class="app-nav">
+    <div class="app-logo">
+      <svg viewBox="0 0 32 32" fill="none" width="26" height="26"><rect width="32" height="32" rx="8" fill="#CC0000"/><path d="M16 7l8 4v6c0 5-3.5 8.5-8 10C11.5 25.5 8 22 8 17v-6l8-4z" fill="white" fill-opacity=".9"/><path d="M13 16l2.5 2.5L19 13" stroke="#CC0000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      VaultGuard
+    </div>
+    <div class="app-nav-links">
+      <button id="navVault" class="active" onclick="switchAppTab('vault')">🔐 My Vault</button>
+      <button id="navGen" onclick="switchAppTab('generator')">⚡ Generator</button>
+      <button id="navSettings" onclick="switchAppTab('settings')">⚙️ Settings</button>
+    </div>
+    <div class="app-nav-spacer"></div>
+    <div class="app-user-avatar" id="userAvatar">J</div>
+    <button class="app-lock-btn" onclick="lockVault()">🔒 Lock</button>
+    <button class="app-lock-btn" onclick="showLanding()" style="margin-left:4px">← Home</button>
+  </header>
+
+  <!-- APP BODY -->
+  <div class="app-body">
+    <!-- SIDEBAR -->
+    <aside class="app-sidebar">
+      <button class="add-item-btn" onclick="openModal()">+ Add New Item</button>
+      <div class="sidebar-section">
+        <h4>Vault</h4>
+        <div class="sidebar-item active" id="sf-all" onclick="setFilter('all',this)"><div class="si-icon">🔐</div>All Items<span class="sidebar-count" id="cnt-all">0</span></div>
+        <div class="sidebar-item" id="sf-fav" onclick="setFilter('fav',this)"><div class="si-icon">⭐</div>Favorites<span class="sidebar-count" id="cnt-fav">0</span></div>
+      </div>
+      <div class="sidebar-section">
+        <h4>Categories</h4>
+        <div class="sidebar-item" id="sf-login" onclick="setFilter('Login',this)"><div class="si-icon">🌐</div>Logins<span class="sidebar-count" id="cnt-login">0</span></div>
+        <div class="sidebar-item" id="sf-card" onclick="setFilter('Card',this)"><div class="si-icon">💳</div>Cards<span class="sidebar-count" id="cnt-card">0</span></div>
+        <div class="sidebar-item" id="sf-identity" onclick="setFilter('Identity',this)"><div class="si-icon">🪪</div>Identities<span class="sidebar-count" id="cnt-identity">0</span></div>
+        <div class="sidebar-item" id="sf-note" onclick="setFilter('Note',this)"><div class="si-icon">📝</div>Secure Notes<span class="sidebar-count" id="cnt-note">0</span></div>
+        <div class="sidebar-item" id="sf-ssh" onclick="setFilter('SSH Key',this)"><div class="si-icon">🔑</div>SSH Keys<span class="sidebar-count" id="cnt-ssh">0</span></div>
+      </div>
+    </aside>
+
+    <!-- VAULT PANEL -->
+    <div class="vault-panel" id="vaultPanel">
+      <div class="vault-search-row">
+        <input type="text" class="vault-search" placeholder="🔍  Search vault…" id="vaultSearch" oninput="renderList()">
+      </div>
+      <div class="vault-sort">
+        <button class="sort-btn active" id="srt-name" onclick="setSort('name',this)">Name ↑</button>
+        <button class="sort-btn" id="srt-site" onclick="setSort('site',this)">Site</button>
+        <button class="sort-btn" id="srt-recent" onclick="setSort('recent',this)">Recent</button>
+      </div>
+      <div class="vault-list" id="vaultList"></div>
+    </div>
+
+    <!-- DETAIL PANEL (vault) -->
+    <div class="detail-panel" id="detailPanel">
+      <div class="detail-empty" id="emptyState">
+        <div class="empty-icon">🔐</div>
+        <h3>Select an item</h3>
+        <p>Choose an item from the list to view details, or add a new one.</p>
+        <button class="hero-btn-primary" onclick="openModal()" style="margin-top:8px;font-size:14px;padding:11px 24px">+ Add New Item</button>
+      </div>
+    </div>
+
+    <!-- GENERATOR PANEL (app) -->
+    <div class="app-panel" id="genPanel" style="display:none">
+      <div class="panel-card">
+        <h2>⚡ Password Generator</h2>
+        <p>Generate a secure, random password with custom settings.</p>
+        <div class="gen-widget" style="box-shadow:none;border:none;padding:0;max-width:100%">
+          <div class="gen-output">
+            <div class="gen-pw" id="app-pw">xT9#mK2$nP8@</div>
+            <div class="gen-badge" id="app-badge">Strong</div>
+            <button class="gen-refresh-btn" onclick="appGenerate()" title="Regenerate">↻</button>
+            <button class="gen-copy-btn" id="app-copy" onclick="appCopy()">Copy</button>
+          </div>
+          <div class="gen-label"><span>Password Length</span><span id="app-len-val">16</span></div>
+          <input type="range" class="gen-slider" id="app-len" min="8" max="64" value="16" oninput="document.getElementById('app-len-val').textContent=this.value;appGenerate()">
+          <div style="font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px;letter-spacing:.5px;text-transform:uppercase">Mode</div>
+          <div class="gen-mode-tabs">
+            <button class="gen-mode-tab active" data-mode="random" onclick="appSetMode('random',this)">Random</button>
+            <button class="gen-mode-tab" data-mode="easy-say" onclick="appSetMode('easy-say',this)">Easy to Say</button>
+            <button class="gen-mode-tab" data-mode="easy-read" onclick="appSetMode('easy-read',this)">Easy to Read</button>
+          </div>
+          <div style="font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px;letter-spacing:.5px;text-transform:uppercase">Characters Used</div>
+          <div class="gen-checkboxes">
+            <label class="gen-check active" id="app-ck-upper" onclick="appToggleCheck('upper',this)"><input type="checkbox" checked>Uppercase</label>
+            <label class="gen-check active" id="app-ck-lower" onclick="appToggleCheck('lower',this)"><input type="checkbox" checked>Lowercase</label>
+            <label class="gen-check active" id="app-ck-nums" onclick="appToggleCheck('nums',this)"><input type="checkbox" checked>Numbers</label>
+            <label class="gen-check active" id="app-ck-syms" onclick="appToggleCheck('syms',this)"><input type="checkbox" checked>Symbols</label>
+            <label class="gen-check" id="app-ck-noamb" onclick="appToggleCheck('noamb',this)"><input type="checkbox">No Ambiguous</label>
+          </div>
+          <div class="gen-strength-row" id="app-segs">
+            <div class="gen-seg"></div><div class="gen-seg"></div><div class="gen-seg"></div><div class="gen-seg"></div><div class="gen-seg"></div>
+          </div>
+          <div class="gen-meta" id="app-meta"></div>
+          <div style="margin-top:20px;text-align:center">
+            <button class="hero-btn-primary" onclick="usePwInVault()" style="font-size:14px;padding:11px 28px">Use in Vault</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS PANEL -->
+    <div class="app-panel" id="settingsPanel" style="display:none">
+      <div class="panel-card">
+        <h2>⚙️ Settings</h2>
+        <p>Customize your VaultGuard experience.</p>
+        <div class="settings-section">
+          <h3>Security</h3>
+          <div class="settings-row"><label>Auto-lock timeout</label><select id="lockTimeout"><option value="1">1 minute</option><option value="5" selected>5 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="0">Never</option></select></div>
+          <div class="settings-row"><label>Clipboard clear timeout</label><select id="clipTimeout"><option value="10">10 seconds</option><option value="30" selected>30 seconds</option><option value="60">1 minute</option><option value="0">Never</option></select></div>
+          <div class="settings-row"><label>Require unlock on app open</label><div class="toggle-wrap"><button class="toggle on" id="tgl-lock" onclick="this.classList.toggle('on')"></button></div></div>
+        </div>
+        <div class="settings-section">
+          <h3>Display</h3>
+          <div class="settings-row"><label>Default sort</label><select id="defSort"><option value="name">Name A→Z</option><option value="recent">Most Recent</option><option value="site">Site</option></select></div>
+          <div class="settings-row"><label>Show favicons</label><div class="toggle-wrap"><button class="toggle on" id="tgl-fav" onclick="this.classList.toggle('on')"></button></div></div>
+          <div class="settings-row"><label>Show breach warnings</label><div class="toggle-wrap"><button class="toggle on" id="tgl-breach" onclick="this.classList.toggle('on')"></button></div></div>
+        </div>
+        <div class="settings-section">
+          <h3>Data</h3>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="det-btn" onclick="exportVault()">Export Vault (JSON)</button>
+            <button class="det-btn" onclick="if(confirm('Clear all vault data? This cannot be undone.')){localStorage.removeItem(VAULT_KEY);vault=[];renderList();showToast('Vault cleared','error')}">Clear All Data</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-title">Add New Item</h2>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="form-group"><label>Type</label><select id="m-type" onchange="toggleCardFields()"><option value="Login">Login</option><option value="Card">Credit Card</option><option value="Identity">Identity</option><option value="Note">Secure Note</option><option value="SSH Key">SSH Key</option></select></div>
+    <div id="m-login-fields">
+      <div class="form-group"><label>Name / Title *</label><input type="text" id="m-name" placeholder="e.g. GitHub" autocomplete="off"></div>
+      <div class="form-group"><label>Website URL</label><input type="text" id="m-url" placeholder="https://github.com" autocomplete="off"></div>
+      <div class="form-group"><label>Username / Email</label><input type="text" id="m-user" placeholder="you@example.com" autocomplete="off"></div>
+      <div class="form-group"><label>Password</label><div class="pw-input-row"><input type="text" id="m-pw" placeholder="Enter password" autocomplete="off"><button class="pw-gen-btn" onclick="fillModalPw()">Generate</button></div></div>
+    </div>
+    <div id="m-card-fields" style="display:none">
+      <div class="form-group"><label>Cardholder Name *</label><input type="text" id="m-card-name" placeholder="John Smith" autocomplete="off"></div>
+      <div class="form-group"><label>Card Number</label><input type="text" id="m-card-num" placeholder="**** **** **** ****" autocomplete="off"></div>
+      <div class="form-group"><label>Expiry</label><input type="text" id="m-card-exp" placeholder="MM/YY" autocomplete="off"></div>
+      <div class="form-group"><label>CVV</label><input type="text" id="m-card-cvv" placeholder="***" autocomplete="off"></div>
+    </div>
+    <div class="form-group"><label>Notes</label><textarea id="m-notes" placeholder="Optional notes…"></textarea></div>
+    <div class="form-group"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="m-fav" style="width:auto;margin:0"> Add to Favorites</label></div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-save" onclick="saveItem()">Save Item</button>
+    </div>
+  </div>
+</div>
+
+<!-- SIGN-IN OVERLAY -->
+<div id="signinOverlay" onclick="if(event.target===this)closeSignIn()">
+  <div class="signin-card">
+    <div class="signin-logo">
+      <svg viewBox="0 0 32 32" fill="none" width="32" height="32"><rect width="32" height="32" rx="8" fill="#CC0000"/><path d="M16 7l8 4v6c0 5-3.5 8.5-8 10C11.5 25.5 8 22 8 17v-6l8-4z" fill="white" fill-opacity=".9"/><path d="M13 16l2.5 2.5L19 13" stroke="#CC0000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      VaultGuard
+    </div>
+    <div class="signin-subtitle">Your secure password vault</div>
+    <div class="signin-tabs">
+      <button class="signin-tab active" id="si-tab-in" onclick="switchSignInTab('signin')">Sign In</button>
+      <button class="signin-tab" id="si-tab-reg" onclick="switchSignInTab('register')">Create Account</button>
+    </div>
+    <div class="signin-field" id="si-name-wrap" style="display:none">
+      <label>Full Name</label>
+      <input type="text" class="signin-input" id="si-name" placeholder="Your name" autocomplete="name">
+    </div>
+    <div class="signin-field">
+      <label>Email Address</label>
+      <input type="email" class="signin-input" id="si-email" placeholder="you@example.com" autocomplete="email" onkeydown="if(event.key==='Enter')doSignIn()">
+    </div>
+    <div class="signin-field">
+      <label>Master Password</label>
+      <div class="signin-pw-wrap">
+        <input type="password" class="signin-input" id="si-pw" placeholder="Enter master password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doSignIn()">
+        <button class="signin-eye" onclick="toggleSiPw()" title="Show/hide password">👁</button>
+      </div>
+    </div>
+    <div class="signin-err" id="si-err"></div>
+    <button class="signin-submit" id="si-submit-btn" onclick="doSignIn()">Sign In</button>
+    <button class="signin-back" onclick="closeSignIn()">← Back to home</button>
+    <div class="signin-note">🔐 End-to-end encrypted &nbsp;·&nbsp; Zero-knowledge security &nbsp;·&nbsp; Free forever</div>
+  </div>
+</div>
+
+<!-- LOCK SCREEN -->
+<div id="lockScreen">
+  <div class="lock-icon">🔒</div>
+  <div class="lock-title">VaultGuard is locked</div>
+  <div class="lock-sub">Enter your master password to unlock</div>
+  <input type="password" class="lock-input" id="lockInput" placeholder="Master password" onkeydown="if(event.key==='Enter')unlock()">
+  <button class="lock-btn" onclick="unlock()">Unlock Vault</button>
+  <div class="lock-err" id="lockErr"></div>
+  <button class="lock-go-back" onclick="showLanding()">← Back to home</button>
+</div>
+
+<!-- TOAST -->
+<div id="toast-container"></div>
+
+<script>
+/* ===== DATA ===== */
+const VAULT_KEY = 'vaultguard_v3';
+let vault = [];
+let selectedId = null;
+let currentFilter = 'all';
+let currentSort = 'name';
+let lockTimer = null;
+let masterPw = '';
+let isLocked = false;
+
+/* Generator state */
+const lpState  = {upper:true,lower:true,nums:true,syms:true,noamb:false,mode:'random'};
+const appState = {upper:true,lower:true,nums:true,syms:true,noamb:false,mode:'random'};
+
+const SEED = [
+  {id:'s1',type:'Login',name:'GitHub',url:'https://github.com',username:'j.smith@gmail.com',password:'Gh3@xP9#mK2!qL5&',notes:'Work account',fav:false,created:Date.now()-9e6},
+  {id:'s2',type:'Login',name:'Google',url:'https://google.com',username:'j.smith@gmail.com',password:'G00gl3$ecure#2024',notes:'Personal Google',fav:true,created:Date.now()-8e6},
+  {id:'s3',type:'Login',name:'Netflix',url:'https://netflix.com',username:'j.smith@gmail.com',password:'N3tfl!x@Home2024',notes:'Family plan',fav:false,created:Date.now()-7e6},
+  {id:'s4',type:'Login',name:'AWS Console',url:'https://aws.amazon.com',username:'j.smith@company.com',password:'Aws!C0ns0le#PrD24',notes:'Production account',fav:true,created:Date.now()-6e6},
+  {id:'s5',type:'Card',name:'Visa Signature',url:'',username:'John Smith',password:'4532',notes:'Expires 09/27',fav:false,created:Date.now()-5e6},
+  {id:'s6',type:'Note',name:'WiFi Password',url:'',username:'',password:'HomeNet#2024',notes:'Home network: 192.168.1.1\nPassword: SuperSecure2024!',fav:false,created:Date.now()-4e6},
+  {id:'s7',type:'SSH Key',name:'Dev Server Key',url:'ssh://dev.example.com',username:'ubuntu',password:'ssh-rsa AAAA...Kx7d dev@local',notes:'Production dev server',fav:false,created:Date.now()-3e6},
+];
+
+/* ===== INIT ===== */
+function init() {
+  const raw = localStorage.getItem(VAULT_KEY);
+  if (raw) { try { vault = JSON.parse(raw); } catch(e) { vault = [...SEED]; save(); } }
+  else { vault = [...SEED]; save(); }
+  lpGenerate();
+  appGenerate();
+  updateCounts();
+}
+
+function save() { localStorage.setItem(VAULT_KEY, JSON.stringify(vault)); }
+function load() { try { vault = JSON.parse(localStorage.getItem(VAULT_KEY))||[]; } catch(e){vault=[]} }
+
+/* ===== VIEWS ===== */
+function showApp() {
+  document.getElementById('landingPage').style.display = 'none';
+  document.getElementById('appView').style.display = 'flex';
+  window.scrollTo(0, 0);
+  renderList();
+  updateCounts();
+  startLockTimer();
+}
+
+/* ===== SIGN-IN FLOW ===== */
+let signinMode = 'signin';
+
+function showSignIn(isRegister) {
+  signinMode = isRegister ? 'register' : 'signin';
+  switchSignInTab(signinMode);
+  document.getElementById('si-email').value = '';
+  document.getElementById('si-pw').value = '';
+  document.getElementById('si-name').value = '';
+  document.getElementById('si-err').textContent = '';
+  document.getElementById('signinOverlay').classList.add('show');
+  setTimeout(() => document.getElementById('si-email').focus(), 120);
+}
+
+function closeSignIn() {
+  document.getElementById('signinOverlay').classList.remove('show');
+}
+
+function switchSignInTab(tab) {
+  signinMode = tab;
+  document.getElementById('si-tab-in').classList.toggle('active', tab === 'signin');
+  document.getElementById('si-tab-reg').classList.toggle('active', tab === 'register');
+  document.getElementById('si-submit-btn').textContent = tab === 'signin' ? 'Sign In' : 'Create Account';
+  document.getElementById('si-name-wrap').style.display = tab === 'register' ? '' : 'none';
+  document.getElementById('si-pw').placeholder = tab === 'signin' ? 'Enter master password' : 'Create master password (min 8 chars)';
+  document.getElementById('si-err').textContent = '';
+}
+
+function toggleSiPw() {
+  const inp = document.getElementById('si-pw');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+function doSignIn() {
+  const email = document.getElementById('si-email').value.trim();
+  const password = document.getElementById('si-pw').value;
+  const err = document.getElementById('si-err');
+
+  if (!email || !email.includes('@')) { err.textContent = 'Please enter a valid email address.'; document.getElementById('si-email').focus(); return; }
+  if (!password) { err.textContent = 'Please enter your master password.'; document.getElementById('si-pw').focus(); return; }
+  if (signinMode === 'register' && password.length < 8) { err.textContent = 'Master password must be at least 8 characters.'; document.getElementById('si-pw').focus(); return; }
+
+  masterPw = password;
+  document.getElementById('userAvatar').textContent = email[0].toUpperCase();
+  closeSignIn();
+  showApp();
+  showToast(signinMode === 'register' ? 'Account created! Welcome to VaultGuard.' : 'Welcome back! Vault unlocked.', 'success');
+}
+
+function showLanding() {
+  document.getElementById('appView').style.display = 'none';
+  document.getElementById('landingPage').style.display = '';
+  document.getElementById('lockScreen').classList.remove('show');
+  clearLockTimer();
+}
+
+function switchAppTab(tab) {
+  document.getElementById('vaultPanel').style.display = tab==='vault' ? '' : 'none';
+  document.getElementById('detailPanel').style.display = tab==='vault' ? '' : 'none';
+  document.getElementById('genPanel').style.display = tab==='generator' ? '' : 'none';
+  document.getElementById('settingsPanel').style.display = tab==='settings' ? '' : 'none';
+  ['navVault','navGen','navSettings'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  if(tab==='vault') document.getElementById('navVault').classList.add('active');
+  if(tab==='generator') { document.getElementById('navGen').classList.add('active'); appGenerate(); }
+  if(tab==='settings') document.getElementById('navSettings').classList.add('active');
+}
+
+/* ===== LOCK ===== */
+function startLockTimer() {
+  clearLockTimer();
+  const mins = parseInt(document.getElementById('lockTimeout')?.value||5);
+  if(mins===0) return;
+  lockTimer = setTimeout(lockVault, mins*60000);
+}
+function clearLockTimer() { if(lockTimer){clearTimeout(lockTimer);lockTimer=null;} }
+function lockVault() { isLocked=true; document.getElementById('lockScreen').classList.add('show'); document.getElementById('lockInput').value=''; document.getElementById('lockErr').textContent=''; clearLockTimer(); }
+function unlock() {
+  const input = document.getElementById('lockInput').value;
+  if (!masterPw) { masterPw = input; }
+  if (input === masterPw) {
+    isLocked = false;
+    document.getElementById('lockScreen').classList.remove('show');
+    startLockTimer();
+    renderList();
+  } else {
+    document.getElementById('lockErr').textContent = 'Incorrect master password. Try again.';
+    document.getElementById('lockInput').select();
+  }
+}
+document.addEventListener('mousemove', ()=>{ if(!isLocked && document.getElementById('appView').style.display!=='none') startLockTimer(); });
+
+/* ===== VAULT RENDERING ===== */
+function getFiltered() {
+  let q = (document.getElementById('vaultSearch')||{}).value?.toLowerCase()||'';
+  return vault.filter(e=>{
+    let match = !q || e.name.toLowerCase().includes(q) || (e.username||'').toLowerCase().includes(q) || (e.url||'').toLowerCase().includes(q);
+    if(!match) return false;
+    if(currentFilter==='all') return true;
+    if(currentFilter==='fav') return e.fav;
+    return e.type===currentFilter;
+  });
+}
+
+function sortEntries(arr) {
+  return [...arr].sort((a,b)=>{
+    if(currentSort==='name') return a.name.localeCompare(b.name);
+    if(currentSort==='site') return (a.url||'').localeCompare(b.url||'');
+    if(currentSort==='recent') return (b.created||0)-(a.created||0);
+    return 0;
+  });
+}
+
+function getFavicon(url) {
+  if(!url) return null;
+  try { const h=new URL(url).hostname; return `https://www.google.com/s2/favicons?domain=${h}&sz=32`; } catch(e){return null;}
+}
+
+function typeEmoji(type) {
+  const m={Login:'🌐',Card:'💳',Identity:'🪪',Note:'📝','SSH Key':'🔑'};
+  return m[type]||'📄';
+}
+
+function renderList() {
+  const list=document.getElementById('vaultList');
+  if(!list) return;
+  const items = sortEntries(getFiltered());
+  if(!items.length){ list.innerHTML='<div style="padding:32px;text-align:center;color:var(--muted);font-size:14px">No items found</div>'; return; }
+  list.innerHTML = items.map(e=>{
+    const fav=getFavicon(e.url);
+    const favHtml = fav ? `<img src="${fav}" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span style="display:none">${typeEmoji(e.type)}</span>` : typeEmoji(e.type);
+    const sub = e.username||(e.url?new URL('http://'+e.url.replace(/^https?:\/\//,'')).hostname:'')|(e.notes||'').slice(0,30)||e.type;
+    return `<div class="vault-entry${e.id===selectedId?' selected':''}" onclick="selectEntry('${e.id}')">
+      <div class="entry-fav">${favHtml}</div>
+      <div class="entry-info"><strong>${esc(e.name)}</strong><span>${esc(sub)}</span></div>
+      ${e.fav?'<span title="Favorite" style="color:#f4b942">★</span>':''}
+    </div>`;
+  }).join('');
+  updateCounts();
+}
+
+function updateCounts() {
+  const set={all:vault.length,fav:vault.filter(e=>e.fav).length};
+  ['Login','Card','Identity','Note','SSH Key'].forEach(t=>{set[t]=vault.filter(e=>e.type===t).length});
+  document.getElementById('cnt-all').textContent=set.all;
+  document.getElementById('cnt-fav').textContent=set.fav;
+  document.getElementById('cnt-login').textContent=set.Login;
+  document.getElementById('cnt-card').textContent=set.Card;
+  document.getElementById('cnt-identity').textContent=set.Identity;
+  document.getElementById('cnt-note').textContent=set.Note;
+  document.getElementById('cnt-ssh').textContent=set['SSH Key'];
+}
+
+function setFilter(f, el) {
+  currentFilter=f;
+  document.querySelectorAll('.sidebar-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  selectedId=null;
+  renderList();
+  showEmptyState();
+}
+
+function setSort(s, el) {
+  currentSort=s;
+  document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderList();
+}
+
+function showEmptyState() {
+  document.getElementById('emptyState').style.display='';
+  document.querySelectorAll('.detail-card').forEach(c=>c.remove());
+}
+
+/* ===== DETAIL VIEW ===== */
+function selectEntry(id) {
+  selectedId=id;
+  renderList();
+  const e=vault.find(x=>x.id===id);
+  if(!e) return;
+  const dp=document.getElementById('detailPanel');
+  document.getElementById('emptyState').style.display='none';
+  document.querySelectorAll('.detail-card').forEach(c=>c.remove());
+  const fav=getFavicon(e.url);
+  const favHtml=fav?`<img src="${fav}" style="width:52px;height:52px;border-radius:12px;object-fit:contain" onerror="this.outerHTML='<span style=\\'font-size:28px\\'>${typeEmoji(e.type)}</span>'">`:`<span style="font-size:28px">${typeEmoji(e.type)}</span>`;
+  let pw = e.password||'';
+  const st=strength(pw);
+  let fields='';
+  if(e.type==='Login'||e.type==='SSH Key') {
+    if(e.url) fields+=fieldRow('Website',`<a href="${esc(e.url)}" target="_blank" style="color:var(--red)">${esc(e.url)}</a>`,'',false);
+    if(e.username) fields+=fieldRow('Username',esc(e.username),e.username);
+    fields+=`<div class="detail-field"><label>Password</label><div class="field-row"><div class="field-value pw" id="pw-display" style="font-size:16px;letter-spacing:2px">${'●'.repeat(Math.min(pw.length,20))}</div><button class="field-toggle" onclick="togglePwShow(this,'${esc(pw)}')" title="Show/hide">👁</button><button class="field-copy" onclick="copyText('${esc(pw)}',this)">Copy</button></div></div>`;
+    fields+=`<div class="pw-strength-card"><h4>Password Strength</h4><div class="pw-segs">${[0,1,2,3,4].map(i=>`<div class="pw-seg" style="background:${i<st.segs?st.color:'var(--border)'}"></div>`).join('')}</div><div class="pw-meta"><span class="pw-label" style="color:${st.color}">${st.label}</span><span class="pw-crack">${st.entropy.toFixed(1)} bits · cracks in ${st.time}</span></div></div>`;
+  } else if(e.type==='Card') {
+    fields+=fieldRow('Cardholder',esc(e.username||''),e.username||'');
+    fields+=`<div class="detail-field"><label>Card Number</label><div class="field-row"><div class="field-value" id="card-num-disp">•••• •••• •••• ${esc((e.password||'').slice(-4)||'****')}</div><button class="field-toggle" onclick="togglePwShow(this,'${esc(e.password||'')}')">👁</button><button class="field-copy" onclick="copyText('${esc(e.password||'')}',this)">Copy</button></div></div>`;
+    if(e.notes) fields+=fieldRow('Details',esc(e.notes.replace(/\n/g,'<br>')));
+  } else if(e.type==='Note') {
+    fields+=`<div class="detail-field"><label>Note Content</label><div class="field-value" style="font-size:14px;line-height:1.6;white-space:pre-wrap">${esc(e.notes||'')}</div></div>`;
+  } else {
+    if(e.username) fields+=fieldRow('Username',esc(e.username),e.username);
+    if(e.password) fields+=`<div class="detail-field"><label>Content</label><div class="field-row"><div class="field-value" style="font-family:monospace;font-size:13px;white-space:pre-wrap;max-height:120px;overflow-y:auto">${esc(e.password)}</div><button class="field-copy" onclick="copyText('${esc(e.password)}',this)">Copy</button></div></div>`;
+    if(e.notes) fields+=fieldRow('Notes',esc(e.notes));
+  }
+  const card=document.createElement('div');
+  card.className='detail-card';
+  card.innerHTML=`<div class="detail-header"><div class="d-fav">${favHtml}</div><div><h2>${esc(e.name)}</h2><span>${esc(e.url||e.type)}</span></div><div class="detail-header-actions"><button class="det-btn" onclick="toggleFav('${e.id}')">★ ${e.fav?'Unfavorite':'Favorite'}</button><button class="det-btn primary" onclick="openModal('${e.id}')">✏️ Edit</button><button class="det-btn" onclick="deleteItem('${e.id}')" style="color:var(--red)">🗑 Delete</button></div></div><div class="detail-fields">${fields}</div>`;
+  dp.appendChild(card);
+}
+
+function fieldRow(label,valueHtml,copyVal='',canCopy=true) {
+  return `<div class="detail-field"><label>${label}</label><div class="field-row"><div class="field-value">${valueHtml}</div>${canCopy&&copyVal?`<button class="field-copy" onclick="copyText('${esc(copyVal)}',this)">Copy</button>`:''}</div></div>`;
+}
+
+function togglePwShow(btn, pw) {
+  const disp=document.getElementById('pw-display')||document.getElementById('card-num-disp');
+  if(!disp) return;
+  if(btn.dataset.shown) { disp.textContent='●'.repeat(Math.min(pw.length,20)); delete btn.dataset.shown; btn.title='Show'; }
+  else { disp.textContent=pw; btn.dataset.shown='1'; btn.title='Hide'; }
+}
+
+function toggleFav(id) {
+  const e=vault.find(x=>x.id===id); if(!e) return;
+  e.fav=!e.fav; save(); renderList(); selectEntry(id);
+}
+
+function deleteItem(id) {
+  if(!confirm('Delete this item permanently?')) return;
+  vault=vault.filter(e=>e.id!==id); save(); selectedId=null; renderList(); showEmptyState(); showToast('Item deleted','error');
+}
+
+/* ===== MODAL ===== */
+let editId=null;
+function openModal(id) {
+  editId=id||null;
+  const mo=document.getElementById('modal-overlay');
+  mo.classList.add('show');
+  const e=id?vault.find(x=>x.id===id):null;
+  document.getElementById('modal-title').textContent=e?'Edit Item':'Add New Item';
+  document.getElementById('m-type').value=e?.type||'Login';
+  document.getElementById('m-name').value=e?.name||'';
+  document.getElementById('m-url').value=e?.url||'';
+  document.getElementById('m-user').value=e?.username||'';
+  document.getElementById('m-pw').value=e?.password||'';
+  document.getElementById('m-notes').value=e?.notes||'';
+  document.getElementById('m-fav').checked=e?.fav||false;
+  if(e?.type==='Card') {
+    document.getElementById('m-card-name').value=e.username||'';
+    document.getElementById('m-card-num').value=e.password||'';
+    document.getElementById('m-card-exp').value=(e.notes||'').match(/Expires (.+)/)?.[1]||'';
+    document.getElementById('m-card-cvv').value='';
+  }
+  toggleCardFields();
+}
+function closeModal() { document.getElementById('modal-overlay').classList.remove('show'); editId=null; }
+function toggleCardFields() {
+  const t=document.getElementById('m-type').value;
+  document.getElementById('m-login-fields').style.display=t==='Card'?'none':'';
+  document.getElementById('m-card-fields').style.display=t==='Card'?'':'none';
+}
+function fillModalPw() { document.getElementById('m-pw').value=genPw(16,true,true,true,true,false,'random'); }
+function saveItem() {
+  const t=document.getElementById('m-type').value;
+  let name,url,username,password,notes;
+  if(t==='Card') {
+    name=document.getElementById('m-card-name').value.trim();
+    url=''; username=name; password=document.getElementById('m-card-num').value.trim();
+    notes='Expires '+document.getElementById('m-card-exp').value;
+  } else {
+    name=document.getElementById('m-name').value.trim();
+    url=document.getElementById('m-url').value.trim();
+    username=document.getElementById('m-user').value.trim();
+    password=document.getElementById('m-pw').value;
+    notes=document.getElementById('m-notes').value;
+  }
+  if(!name){showToast('Name is required','error');return;}
+  const fav=document.getElementById('m-fav').checked;
+  if(editId) {
+    const e=vault.find(x=>x.id===editId);
+    Object.assign(e,{type:t,name,url,username,password,notes,fav,modified:Date.now()});
+    showToast('Item updated','success');
+  } else {
+    vault.unshift({id:'i'+Date.now(),type:t,name,url,username,password,notes,fav,created:Date.now()});
+    showToast('Item added','success');
+  }
+  save(); closeModal(); renderList();
+  if(editId) selectEntry(editId);
+}
+
+/* ===== PASSWORD ENGINE ===== */
+function genPw(len,upper,lower,nums,syms,noamb,mode) {
+  let pool='';
+  const U=noamb?'ABCDEFGHJKLMNPQRSTUVWXYZ':'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const L=noamb?'abcdefghjkmnpqrstuvwxyz':'abcdefghijklmnopqrstuvwxyz';
+  const N=noamb?'23456789':'0123456789';
+  const S=noamb?"!@#$%^&*-_=+?":"!@#$%^&*()_+-=[]{}|;':\",./<>?";
+  const vowels='aeiou', consonants='bcdfghjklmnpqrstvwxyz';
+  if(mode==='easy-say'){
+    let r='';
+    for(let i=0;i<len;i++) r+=i%2===0?consonants[ri(consonants.length)]:vowels[ri(vowels.length)];
+    if(upper) r=r[0].toUpperCase()+r.slice(1);
+    return r;
+  }
+  if(mode==='easy-read'){upper=true;lower=true;nums=true;syms=false;noamb=true;}
+  if(upper) pool+=U; if(lower) pool+=L; if(nums) pool+=N; if(syms) pool+=S;
+  if(!pool) pool=L;
+  const arr=new Uint32Array(len);
+  crypto.getRandomValues(arr);
+  return Array.from(arr).map(n=>pool[n%pool.length]).join('');
+}
+function ri(max){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%max;}
+
+function strength(pw) {
+  let pool=0;
+  if(/[a-z]/.test(pw))pool+=26; if(/[A-Z]/.test(pw))pool+=26;
+  if(/[0-9]/.test(pw))pool+=10; if(/[^a-zA-Z0-9]/.test(pw))pool+=32;
+  const entropy=pw.length*(pool?Math.log2(pool):0);
+  let segs=0,label='Very Weak',color='#e53e3e';
+  if(entropy>80){segs=5;label='Very Strong';color='#1e8a5e';}
+  else if(entropy>60){segs=4;label='Strong';color='#38a169';}
+  else if(entropy>40){segs=3;label='Moderate';color='#d97706';}
+  else if(entropy>25){segs=2;label='Weak';color='#e53e3e';}
+  else if(entropy>0){segs=1;label='Very Weak';color='#c53030';}
+  let time='instant';
+  if(entropy>100) time='centuries';
+  else if(entropy>80) time='thousands of years';
+  else if(entropy>60) time='decades';
+  else if(entropy>50) time='years';
+  else if(entropy>40) time='months';
+  else if(entropy>30) time='days';
+  else if(entropy>20) time='hours';
+  else if(entropy>10) time='minutes';
+  return{segs,label,color,entropy,time};
+}
+
+/* ===== LANDING GENERATOR ===== */
+function lpGenerate() {
+  const len=parseInt(document.getElementById('lp-len').value)||16;
+  const pw=genPw(len,lpState.upper,lpState.lower,lpState.nums,lpState.syms,lpState.noamb,lpState.mode);
+  const st=strength(pw);
+  document.getElementById('lp-pw').textContent=pw;
+  const badge=document.getElementById('lp-badge');
+  badge.textContent=st.label; badge.className='gen-badge';
+  if(st.segs<=2) badge.classList.add('weak');
+  else if(st.segs===3) badge.classList.add('medium');
+  const segs=document.getElementById('lp-segs').children;
+  for(let i=0;i<5;i++) segs[i].style.background=i<st.segs?st.color:'var(--border)';
+  document.getElementById('lp-meta').textContent=`${st.entropy.toFixed(1)} bits entropy · Cracks in ${st.time}`;
+  const copyBtn=document.getElementById('lp-copy');
+  if(copyBtn){copyBtn.textContent='Copy';copyBtn.className='gen-copy-btn';}
+}
+function lpCopy() {
+  const pw=document.getElementById('lp-pw').textContent;
+  navigator.clipboard.writeText(pw).then(()=>{
+    const b=document.getElementById('lp-copy');
+    b.textContent='Copied!'; b.className='gen-copy-btn copied';
+    autoClearClip(pw,b);
+  });
+}
+function lpToggleCheck(key, el) {
+  el.classList.toggle('active');
+  lpState[key]=!lpState[key];
+  const checks=['upper','lower','nums','syms'];
+  if(!checks.some(k=>lpState[k])) { lpState['lower']=true; document.getElementById('lp-ck-lower').classList.add('active'); }
+  lpGenerate();
+}
+function lpSetMode(mode, el) {
+  lpState.mode=mode;
+  document.querySelectorAll('.gen-mode-tab').forEach(t=>t.closest('#gen-section, .gen-widget')&&t.classList.remove('active'));
+  el.classList.add('active');
+  lpGenerate();
+}
+
+/* ===== APP GENERATOR ===== */
+function appGenerate() {
+  const el=document.getElementById('app-len'); if(!el) return;
+  const len=parseInt(el.value)||16;
+  const pw=genPw(len,appState.upper,appState.lower,appState.nums,appState.syms,appState.noamb,appState.mode);
+  const st=strength(pw);
+  document.getElementById('app-pw').textContent=pw;
+  const badge=document.getElementById('app-badge');
+  badge.textContent=st.label; badge.className='gen-badge';
+  if(st.segs<=2) badge.classList.add('weak');
+  else if(st.segs===3) badge.classList.add('medium');
+  const segs=document.getElementById('app-segs').children;
+  for(let i=0;i<5;i++) segs[i].style.background=i<st.segs?st.color:'var(--border)';
+  document.getElementById('app-meta').textContent=`${st.entropy.toFixed(1)} bits entropy · Cracks in ${st.time}`;
+  const copyBtn=document.getElementById('app-copy');
+  if(copyBtn){copyBtn.textContent='Copy';copyBtn.className='gen-copy-btn';}
+}
+function appCopy() {
+  const pw=document.getElementById('app-pw').textContent;
+  navigator.clipboard.writeText(pw).then(()=>{
+    const b=document.getElementById('app-copy');
+    b.textContent='Copied!'; b.className='gen-copy-btn copied';
+    autoClearClip(pw,b);
+  });
+}
+function appToggleCheck(key, el) {
+  el.classList.toggle('active');
+  appState[key]=!appState[key];
+  const checks=['upper','lower','nums','syms'];
+  if(!checks.some(k=>appState[k])) { appState['lower']=true; document.getElementById('app-ck-lower').classList.add('active'); }
+  appGenerate();
+}
+function appSetMode(mode, el) {
+  appState.mode=mode;
+  el.closest('.gen-mode-tabs').querySelectorAll('.gen-mode-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  appGenerate();
+}
+function usePwInVault() { openModal(); setTimeout(()=>{ document.getElementById('m-pw').value=document.getElementById('app-pw').textContent; switchAppTab('vault'); },50); }
+
+/* ===== CLIPBOARD ===== */
+function copyText(text, btn) {
+  navigator.clipboard.writeText(text).then(()=>{
+    if(btn){const orig=btn.textContent;btn.textContent='Copied!';btn.className='field-copy copied';setTimeout(()=>{btn.textContent=orig;btn.className='field-copy';},2000);}
+    autoClearClip(text,null);
+  }).catch(()=>showToast('Copy failed','error'));
+}
+function autoClearClip(original,btn) {
+  const secs=parseInt(document.getElementById('clipTimeout')?.value||30);
+  if(secs===0) return;
+  setTimeout(()=>{
+    navigator.clipboard.readText().then(c=>{ if(c===original) navigator.clipboard.writeText(''); }).catch(()=>{});
+    if(btn){btn.textContent='Copy';btn.className=btn.className.replace(' copied','');}
+  },secs*1000);
+}
+
+/* ===== FAQ ===== */
+function toggleFaq(el) {
+  const item=el.closest('.faq-item');
+  const wasOpen=item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+  if(!wasOpen) item.classList.add('open');
+}
+
+/* ===== TOAST ===== */
+function showToast(msg,type='success') {
+  const tc=document.getElementById('toast-container');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.textContent=msg;
+  tc.appendChild(t);
+  setTimeout(()=>t.remove(),3000);
+}
+
+/* ===== EXPORT ===== */
+function exportVault() {
+  const data=JSON.stringify(vault,null,2);
+  const blob=new Blob([data],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download='vaultguard-backup.json';
+  a.click(); URL.revokeObjectURL(url);
+  showToast('Vault exported','success');
+}
+
+/* ===== ESCAPE ===== */
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+/* ===== SMOOTH NAV ===== */
+document.querySelectorAll('.nav-links a').forEach(a=>{
+  a.addEventListener('click',e=>{
+    e.preventDefault();
+    const target=document.querySelector(a.getAttribute('href'));
+    if(target) target.scrollIntoView({behavior:'smooth'});
+  });
+});
+
+/* ===== STICKY NAV SHADOW ===== */
+window.addEventListener('scroll',()=>{
+  const nav=document.getElementById('nav');
+  if(nav) nav.style.boxShadow=window.scrollY>10?'0 2px 16px rgba(0,0,0,.1)':'';
+});
+
+/* ===== START ===== */
+init();
+</script>
+</body>
+</html>
